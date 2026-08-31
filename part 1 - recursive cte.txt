@@ -1,0 +1,14 @@
+WITH RECURSIVE GraphSearch(src, dst, path, cycle) AS (
+SELECT src, dst, ARRAY[src, dst], FALSE
+FROM edges WHERE src = :start_node
+UNION ALL
+SELECT e.src, e.dst, g.path || e.dst, e.dst = ANY(g.path)
+FROM edges e JOIN GraphSearch g ON e.src = g.dst
+WHERE NOT g.cycle
+)
+SELECT path FROM GraphSearch WHERE dst = :target_node;-- Advanced Sliding Frame Windowing & Rolling Percentiles
+SELECT user_id, txn_time, val,
+AVG(val) OVER w AS rolling_avg,
+PERCENT_RANK() OVER w AS pct_rank
+FROM user_activity
+WINDOW w AS (PARTITION BY user_id ORDER BY txn_time RANGE BETWEEN INTERVAL '1 hour' PRECEDING AND CURRENT ROW);

@@ -1,0 +1,5 @@
+CREATE TABLE item_embeddings (id BIGINT PRIMARY KEY, embedding vector(1536));
+CREATE INDEX ON item_embeddings USING hnsw (embedding vector_cosine_ops) WITH (m = 16, ef_construction = 128);
+/* VECTOR INDEX PARADIGMS:
+   - IVFFlat: Inverted File Index. Partitions vector space into K centroids (K-Means). Faster build, trade-off in recall.
+   - HNSW: Hierarchical Navigable Small World. Multi-layer proximity graph. O(log N) search speed, higher memory usag

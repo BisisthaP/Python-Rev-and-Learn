@@ -1,0 +1,10 @@
+-- Comprehensive Query Diagnostics in PostgreSQL
+EXPLAIN (ANALYZE, BUFFERS, COSTS, VERBOSE)
+SELECT d.dept_name, COUNT(e.id), AVG(e.salary)
+FROM departments d JOIN employees e ON d.id = e.dept_id
+WHERE e.hired_at >= '2025-01-01'
+GROUP BY d.dept_name;
+/* DBA CHECKLIST FOR PERFORMANCE DEGRADATION:
+   1. Shared Read Buffers: High "Shared Read" vs "Shared Hit" -> Memory pressure / Buffer Cache miss.
+   2. Temp Disk Spills: "Sort Method: external merge Disk" -> Increase work_mem session parameter!
+   3. Optimizer Estimate Errors: Actual rows mismatch Cost estimates -> Stale stats; execute ANALYZE table_name
